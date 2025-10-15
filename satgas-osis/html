@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulasi Error Koneksi</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .container {
+            max-width: 600px;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen flex items-center justify-center p-4" style="font-family: 'Inter', sans-serif;">
+    <div class="container bg-white p-8 rounded-xl shadow-lg w-full">
+        <h1 class="text-2xl font-bold mb-6 text-gray-800">Simulasi Error Variabel Koneksi</h1>
+        <p class="text-sm text-gray-600 mb-6">Aplikasi Anda mencoba menjalankan fungsi yang membutuhkan variabel konfigurasi, tetapi variabel itu belum didefinisikan.</p>
+
+        <div id="status-display" class="p-4 rounded-lg text-white mb-6 font-semibold">
+            Status: Menunggu Uji Koneksi
+        </div>
+
+        <div class="flex flex-col space-y-4">
+            <button id="btn-error" class="bg-red-500 hover:bg-red-600 text-white font-bold py-2 px-4 rounded-lg transition duration-150">
+                Uji Koneksi (Simulasi ERROR)
+            </button>
+            <button id="btn-success" class="bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-2 px-4 rounded-lg transition duration-150">
+                Uji Koneksi (Simulasi BERHASIL)
+            </button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const statusDisplay = document.getElementById('status-display');
+            const btnError = document.getElementById('btn-error');
+            const btnSuccess = document.getElementById('btn-success');
+
+            // --- Fungsi inti yang membutuhkan variabel koneksi ---
+            function connectToDatabase(config) {
+                // Pengecekan krusial: Apakah variabel 'config' ada?
+                if (!config || !config.host || !config.user) {
+                    throw new Error("Variabel koneksi (config) tidak ditemukan atau tidak lengkap.");
+                }
+
+                // Jika variabel ditemukan, koneksi berhasil (simulasi)
+                return `Berhasil terhubung ke database pada host: ${config.host} sebagai user: ${config.user}.`;
+            }
+
+            // --- Simulasi Konfigurasi yang Seharusnya Ada ---
+            const DATABASE_CONFIG = {
+                host: "localhost:3306",
+                user: "admin_catatan",
+                password: "password_aman_rahasia"
+            };
+
+            // --- Variabel yang HILANG (simulasi penyebab error) ---
+            // const UNDEFINED_CONFIG; // Variabel ini tidak didefinisikan!
+
+            // Fungsi untuk memperbarui tampilan status
+            function updateStatus(message, isError) {
+                statusDisplay.textContent = message;
+                statusDisplay.className = `p-4 rounded-lg font-semibold mb-6 ${isError ? 'bg-red-100 text-red-700' : 'bg-emerald-100 text-emerald-700'}`;
+            }
+
+            // 1. Kasus ERROR: Variabel tidak ditemukan/belum diinisialisasi
+            btnError.addEventListener('click', () => {
+                try {
+                    // Coba panggil fungsi koneksi dengan variabel yang TIDAK ADA
+                    // Di lingkungan nyata, ini seperti mencoba mengakses variabel yang belum dimuat dari file .env
+                    const UNDEFINED_CONFIG = undefined; 
+                    const result = connectToDatabase(UNDEFINED_CONFIG); // <-- Ini akan menyebabkan error di dalam fungsi
+                    updateStatus(result, false);
+                } catch (e) {
+                    // Menangkap error "Variabel koneksi tidak ditemukan."
+                    updateStatus(`Error: ${e.message}`, true);
+                }
+            });
+
+            // 2. Kasus BERHASIL: Variabel ditemukan
+            btnSuccess.addEventListener('click', () => {
+                try {
+                    // Panggil fungsi koneksi dengan variabel yang sudah didefinisikan
+                    const result = connectToDatabase(DATABASE_CONFIG);
+                    updateStatus(result, false);
+                } catch (e) {
+                    updateStatus(`Error: ${e.message}`, true);
+                }
+            });
+
+            // Set status awal
+            updateStatus("Silakan coba tombol di bawah.", false);
+        });
+    </script>
+</body>
+</html>
